@@ -2649,15 +2649,9 @@ html { scrollbar-gutter: stable; }
   }
 }
 
-.lesson-paired-list .unit-intro-card .unit-intro-reference {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+.lesson-paired-list .unit-intro-card > .unit-intro-reference {
+  align-self: stretch;
   margin-top: 0.65rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.88rem;
 }
 .unit-intro-subtitle {
   margin: 0.65rem 0 0;
