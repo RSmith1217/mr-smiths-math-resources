@@ -2628,3 +2628,23 @@ html { scrollbar-gutter: stable; }
     align-items: start;
   }
 }
+
+/* Supplemental cards share the standard lesson-card height. */
+.lesson-paired-list .lesson-item:not(.lesson-card-numbered) {
+  min-height: 7rem;
+  display: flex;
+  flex-direction: column;
+}
+.lesson-paired-list .lesson-item:not(.lesson-card-numbered) > .lesson-links {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+@media (min-width: 1100px) {
+  .lesson-paired-list > .lesson-pair:has(> .lesson-supplements > :only-child) {
+    align-items: stretch;
+  }
+  .lesson-paired-list .lesson-supplements:has(> :only-child) {
+    align-content: stretch;
+    grid-template-rows: 1fr;
+  }
+}
