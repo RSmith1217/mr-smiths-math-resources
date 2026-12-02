@@ -2658,3 +2658,20 @@ html { scrollbar-gutter: stable; }
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+/* PCH essentials fit in a single desktop row. */
+.pch-start-row > .lesson-list > .lesson-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: 0;
+}
+.pch-start-row > .lesson-list > .lesson-item > .lesson-links {
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+@media (min-width: 800px) {
+  .pch-start-row > .lesson-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
