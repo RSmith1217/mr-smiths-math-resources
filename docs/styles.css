@@ -2597,25 +2597,3 @@ html { scrollbar-gutter: stable; }
   text-underline-offset: 0.15em;
 }
 
-/* APC trial: pair unit lesson cards on wide screens. */
-@media (min-width: 1000px) {
-  .apc-two-column .unit-heading[id^="ap-calc-unit-"] + .lesson-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-
-  .apc-two-column .unit-heading[id^="ap-calc-unit-"] + .lesson-list > .lesson-item {
-    min-width: 0;
-    margin-right: 0;
-  }
-
-  .apc-two-column .unit-heading[id^="ap-calc-unit-"] + .lesson-list > .lesson-item:not(.lesson-card-numbered) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .apc-two-column .unit-heading[id^="ap-calc-unit-"] + .lesson-list > .lesson-item:not(.lesson-card-numbered) > .lesson-links {
-    margin-top: auto;
-    padding-top: 0.6rem;
-  }
-}
