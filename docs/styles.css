@@ -2588,6 +2588,12 @@ html { scrollbar-gutter: stable; }
 .next-assessment-item .assessment-details {
   margin-top: 1.2em;
   margin-left: 2.35rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.next-assessment-item .assessment-details > p:first-child {
+  margin-bottom: 0.75rem;
 }
 
 .next-assessment-item h3 .assessment-log-link {
