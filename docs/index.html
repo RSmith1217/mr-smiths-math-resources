@@ -63,15 +63,18 @@
       }
     </script>
     <style>
-      .home-new-additions { grid-column: 1 / -1; border-left: 6px solid var(--maroon-700); background: linear-gradient(120deg, #fffdf9, #f6eddd); }
-      .home-new-additions > h2 { margin: 0 0 1rem; color: var(--maroon-700); font-size: 1.1rem; }
-      .home-new-addition-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); gap: 1.5rem; align-items: center; }
-      .home-new-addition-body h3 { margin: 0; font-size: 1.2rem; }
-      .home-new-addition-body .card-description { margin: .5rem 0 0; line-height: 1.6; }
-      .home-new-addition-body .lesson-links { display: grid; grid-template-columns: 1fr; width: 100%; }
-      .home-new-addition-body .lesson-links a { min-height: 44px; display: flex; align-items: center; justify-content: center; }
-      .home-new-addition-body .lesson-links a:first-child { color: #fff; background: var(--maroon-700); }
-      @media (max-width: 640px) { .home-new-addition-body { grid-template-columns: 1fr; gap: 1rem; } }
+      .home-quick-hits { grid-column: 1 / -1; padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(120deg, #fffdf9, #f6eddd); }
+      .quick-hits-heading h2 { margin: 0; color: var(--maroon-700); font-size: 1.4rem; }
+      .quick-hits-heading p { margin: .4rem 0 1.1rem; color: var(--text-secondary); }
+      .quick-hits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+      .quick-hits-card { display: flex; flex-direction: column; align-items: flex-start; padding: 1.1rem; border: 1px solid var(--line); border-top: 3px solid var(--maroon-700); border-radius: 12px; background: #fffdf9; min-width: 0; }
+      .quick-hits-card h3 { margin: 0 0 .85rem; font-size: .85rem; color: var(--maroon-700); }
+      .quick-hits-card h4 { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+      .quick-hits-card p { margin: .55rem 0 1rem; color: var(--text-secondary); font-size: .85rem; line-height: 1.6; flex-grow: 1; }
+      .quick-hits-card a { color: var(--maroon-700); font-size: .85rem; font-weight: 700; text-underline-offset: .2em; padding: .35rem 0; }
+      .quick-hits-card a:focus-visible { outline: 2px solid var(--maroon-700); outline-offset: 4px; }
+      .quick-hits-card .quick-hits-secondary { font-size: .78rem; font-weight: 500; }
+      @media (max-width: 800px) { .quick-hits-grid { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body id="top">
@@ -193,6 +196,34 @@
         </section>
 
 
+        <section class="home-quick-hits" aria-labelledby="quick-hits-title">
+          <div class="quick-hits-heading">
+            <h2 id="quick-hits-title">Quick Hits</h2>
+            <p>Practice a skill, check your understanding, or explore an idea.</p>
+          </div>
+          <div class="quick-hits-grid">
+            <article class="quick-hits-card">
+              <h3>AP Calculus AB</h3>
+              <h4>Optimization Explorations</h4>
+              <p>Move the sliders to connect geometry, objective functions, and optimal values.</p>
+              <a href="optimization.html" target="_blank" rel="noopener noreferrer">Explore optimization <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="quick-hits-card">
+              <h3>Precalculus Honors</h3>
+              <h4>Exact Trig Practice Board</h4>
+              <p>Build fluency with exact trig values, instant checks, hints, and worked solutions.</p>
+              <a href="https://rsmith1217.github.io/trig-practice-board/?mode=student" target="_blank" rel="noopener noreferrer">Start trig practice <span aria-hidden="true">↗</span></a>
+              <a class="quick-hits-secondary" href="https://rsmith1217.github.io/trig-practice-board/" target="_blank" rel="noopener noreferrer">Projector mode <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="quick-hits-card">
+              <h3>Algebra II CPE</h3>
+              <h4>Polynomial Quick Hits</h4>
+              <p>Practice factoring, end behavior, intercepts, roots, and multiplicity with instant feedback.</p>
+              <a href="polynomial-quick-hits.html" target="_blank" rel="noopener noreferrer">Start polynomial practice <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </section>
+
         <header class="home-resource-category">
           <h2>Policies &amp; Expectations</h2>
         </header>
@@ -256,20 +287,6 @@
         <header class="home-resource-category">
           <h2>Math Learning Resources</h2>
         </header>
-
-        <section class="class-card home-new-additions" aria-labelledby="new-additions-title">
-          <h2 id="new-additions-title">New Additions to the Site</h2>
-          <div class="home-new-addition-body">
-            <div>
-              <h3>Exact Trig Practice Board</h3>
-              <p class="card-description">Sharpen your trig skills with randomized questions, instant answer checks, hints, and worked solutions. Try a 10-question round, revisit missed skills, and explore reference triangles, the unit circle, and inverse-trig ranges.</p>
-            </div>
-            <div class="lesson-links">
-              <a href="https://rsmith1217.github.io/trig-practice-board/?mode=student" target="_blank" rel="noopener noreferrer">Start Student Practice ↗</a>
-              <a href="https://rsmith1217.github.io/trig-practice-board/" target="_blank" rel="noopener noreferrer">Open Projector Mode ↗</a>
-            </div>
-          </div>
-        </section>
 
         <section class="class-card home-latest-videos" aria-labelledby="video-tutorials-title">
           <div class="home-latest-intro">
