@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trigonometric Equations</title>
+<meta name="claude:search" content="A click-through practice page for simple trigonometric equations with endless self-generating multiple-choice questions. Students find principal angles, count solutions on intervals like [0, 4π), pick general solutions, list solutions on [0, 2π), and decide whether answers are special angles or whether there is no solution. Graph-paper look with score and streak, built for projecting in an AP Calculus or precalculus class.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--grid:#dbe5f3;--ink:#1c2a4a;--soft:#5b6b8c;--card:#fff;--line:#b9c8e0;--hi:#ffe866;--ok:#1f8a4c;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2b;--grid:#1d2840;--ink:#e6ecf8;--soft:#97a6c4;--card:#18223a;--line:#33456a;--hi:#6b5d00;--ok:#4fd08a;--bad:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2b;--grid:#1d2840;--ink:#e6ecf8;--soft:#97a6c4;--card:#18223a;--line:#33456a;--hi:#6b5d00;--ok:#4fd08a;--bad:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:.2em 0 .6em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.score{font-size:1.05rem}
+.card{background:var(--card);border:2px solid var(--ink);padding:24px;box-shadow:6px 6px 0 var(--line)}
+.q{color:var(--soft);font-size:1.1rem;margin:0 0 10px}
+.math{font-family:"STIX Two Text",Georgia,serif;font-size:clamp(1.7rem,6vw,2.6rem);margin:8px 0 22px;overflow-x:auto;white-space:nowrap}
+.math i,.opt i{font-style:italic}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{font:inherit;font-family:"STIX Two Text",Georgia,serif;font-size:1.2rem;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,#next:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.opt kbd{color:var(--soft);margin-right:8px;font:inherit;font-size:.85em}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.fb{margin-top:18px;min-height:1.5em;font-size:1.1rem;line-height:1.5}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.fb .why{background:var(--hi);padding:0 4px}
+#next{font:inherit;font-weight:700;margin-top:14px;padding:10px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.tip{color:var(--soft);font-size:.9rem;margin-top:14px}
+</style></head><body><main>
+<h1>Trigonometric Equations</h1>
+<div class="bar"><span>Solve the equation in your head, then answer.</span><div class="score" id="score">Score 0/0 · Streak 0</div></div>
+<section class="card" aria-live="polite">
+ <p class="q" id="q"></p><div class="math" id="m"></div>
+ <div class="opts" id="opts"></div><div class="fb" id="fb"></div>
+ <button id="next" hidden>Next question</button>
+</section>
+<p class="tip">Keys: 1–4 to answer, Enter for the next question. <i>n</i> is any integer.</p>
+</main>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},svg:{fontCache:"global"},startup:{typeset:false}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],M="−",PI=Math.PI,r3=Math.sqrt(3),r2=Math.SQRT2;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const T=s=>`\\(${s}\\)`;
+const V=[["0",0],["1/2",.5],[M+"1/2",-.5],["√2/2",r2/2],[M+"√2/2",-r2/2],["√3/2",r3/2],[M+"√3/2",-r3/2],["1",1],[M+"1",-1],["√3",r3],[M+"√3",-r3],["√3/3",r3/3],[M+"√3/3",-r3/3],["2",2],[M+"2",-2],["√2",r2],[M+"√2",-r2],["2√3/3",2*r3/3],["3/4",.75],[M+"0.4",-.4],["5",5],["3",3]];
+const F={sin:Math.sin,cos:Math.cos,tan:Math.tan,csc:x=>1/Math.sin(x),sec:x=>1/Math.cos(x),cot:x=>Math.cos(x)/Math.sin(x)};
+const REC={csc:"sin",sec:"cos",cot:"tan"};
+const RANGE={sin:"[-1,\\,1]",cos:"[-1,\\,1]",csc:"(-\\infty,-1]\\cup[1,\\infty)",sec:"(-\\infty,-1]\\cup[1,\\infty)"};
+const RG={sin:"\\left[-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right]",cos:"[0,\\pi]",tan:"\\left(-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right)"};
+function A(k){if(!k)return"0";const g=gcd(k,12),n=k/g,d=12/g,s=n<0?"-":"",a=Math.abs(n),p=(a==1?"":a)+"\\pi";return s+(d>1?`\\frac{${p}}{${d}}`:p)}
+function tx(vs){const s=vs.replace(/−/g,"-").replace(/√(\d)/g,"\\sqrt{$1}"),m=s.match(/^(-?)(.+)\/(\d)$/);return m?`${m[1]}\\frac{${m[2]}}{${m[3]}}`:s}
+const fx=f=>`\\${f} x`,PN="+2\\pi n",HN="+\\pi n";
+const solsOf=(f,v)=>[...Array(24).keys()].filter(k=>Math.abs(F[f](k*PI/12)-v)<1e-9);
+const possible=(f,v)=>f=="tan"||f=="cot"?true:(f=="sin"||f=="cos")?Math.abs(v)<=1:Math.abs(v)>=1;
+const G=(s,a,b)=>T(s.length==1?`x=${A(s[0])}${a}`:s[1]-s[0]==12?`x=${A(s[0])}${b}`:`x=${A(s[0])}${a},\\ \\ x=${A(s[1])}${a}`);
+const Gen=s=>G(s,PN,HN),Gen2=s=>G(s,HN,PN);
+const List=s=>s.length?T("x="+s.map(A).join(",\\ ")):"No solution";
+function principal(f,v){const g=REC[f]||f,w=REC[f]?1/v:v;if(f=="cot"&&v==0)return 6;
+ let a=g=="sin"?Math.asin(w):g=="cos"?Math.acos(w):Math.atan(w);if(f=="cot"&&a<0)a+=PI;return Math.round(a/(PI/12))}
+function show(f,vs){const m=vs.match(/^(−?)(.+)\/(\d)$/);
+ if(m&&Math.random()<.6){const d=m[3],n=tx(m[2]);return T(Math.random()<.5?`${d}${fx(f)}=${m[1]?"-":""}${n}`:`${d}${fx(f)}${m[1]?"+":"-"}${n}=0`)}
+ return T(`${fx(f)}=${tx(vs)}`)}
+const I=k=>T(`[0,\\,${2*k}\\pi)`);
+function make(){
+ let f,vs,v;do{f=P(Object.keys(F));[vs,v]=P(V)}while((f=="csc"||f=="sec")&&v==0&&Math.random()<.7);
+ const ok=possible(f,v),s=ok?solsOf(f,v):[],sp=s.length>0,m=show(f,vs),vt=tx(vs);
+ const g=REC[f]||f,recip=REC[f]?` (${T(`${fx(f)}=${vt}`)} means ${T(`${fx(g)}=\\frac{1}{${vt}}`)})`:"";
+ const types=["count","special"];if(sp)types.push("gen","list","gen");if(sp||!ok)types.push("prin","prin");
+ const t=P(types);let q,ans,c=[],gen,why;
+ const fill=()=>{const S=new Set([ans,...c]);let k=0;while(S.size<4&&k++<60)S.add(gen());return shuf([...S].slice(0,4))};
+ const no=`${T(fx(f))} never equals ${T(vt)}: its range is ${T(RANGE[f])}`;
+ if(t=="prin"){q="What’s the principal angle?";const p=ok?principal(f,v):null;ans=ok?T(A(p)):"No solution";
+  c=ok?["No solution",T(A(-p)),T(A(12-p)),...s.map(k=>T(A(k)))]:[T(A(R(-6,6))),T(A(R(0,12)))];gen=()=>T(A(P([-6,-4,-3,-2,2,3,4,6,8,9,10])));
+  const fn=f=="cot"?"cot":g,rng=f=="cot"?"(0,\\pi)":RG[g];
+  why=ok?`${T(`\\${fn}^{-1}`)} lands in ${T(rng)}${recip}, so ${T(A(p))}`:no}
+ if(t=="count"){const k=R(1,3),per=ok?(sp?s.length:2):0;q=`How many solutions on ${I(k)}?`;ans=String(per*k);
+  c=[String(per*k+k),String(per),"0","1"];gen=()=>String(R(0,8));
+  why=ok?`${per} per ${T("2\\pi")}${k>1?` × ${k} trips around the circle`:""} = ${per*k}`:no}
+ if(t=="special"){q="Are the solutions special angles?";const O=["Yes, special angles","No, calculator needed","No solution"];
+  ans=!ok?O[2]:sp?O[0]:O[1];c=O;gen=()=>O[0];
+  why=!ok?no:sp?`${List(s)} on ${I(1)}`:`${T(vt)} isn’t a unit-circle value for ${T(fx(f))}, but it’s in range`}
+ if(t=="gen"){q="What’s the general solution?";ans=Gen(s);const s2=solsOf(f,-v),sw=solsOf({sin:"cos",cos:"sin",tan:"cot",cot:"tan",csc:"sec",sec:"csc"}[f],v);
+  c=[Gen2(s),s2.length?Gen(s2):"",sw.length?Gen(sw):"",Gen([s[0]])].filter(Boolean);gen=()=>Gen([R(1,23)]);
+  why=`On ${I(1)}: ${T(s.map(A).join(",\\ "))}${s.length==2&&s[1]-s[0]==12?`, which are ${T("\\pi")} apart, so the period is ${T("\\pi")}`:""}${recip}`}
+ if(t=="list"){q=`All solutions on ${I(1)}?`;ans=List(s);const s2=solsOf(f,-v);
+  c=[s2.length?List(s2):"",List([s[0]]),List(s.map(k=>(24-k)%24).sort((a,b)=>a-b))].filter(Boolean);gen=()=>List([R(1,11),R(13,23)]);
+  why=`Reference angle ${T(A(principal(g,REC[f]?Math.abs(1/v):Math.abs(v))||0))}, placed where ${T(fx(g))} is ${v>0?"positive":v<0?"negative":"zero"}${recip}`}
+ return{q,m,opts:fill(),ans,why}
+}
+let cur,done,right=0,total=0,streak=0;const $=id=>document.getElementById(id);
+const ty=els=>{if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise(els).catch(()=>{})};
+function next(){cur=make();done=false;$("q").innerHTML=cur.q;$("m").innerHTML=cur.m;$("fb").innerHTML="";$("next").hidden=true;
+ $("opts").innerHTML=cur.opts.map((o,i)=>`<button class="opt" data-o="${i}"><kbd>${i+1}</kbd>${o}</button>`).join("");
+ ty([$("q"),$("m"),$("opts")]);$("opts").firstChild.focus()}
+function pick(i){if(done||i>=cur.opts.length)return;done=true;total++;const ok=cur.opts[i]==cur.ans;ok?(right++,streak++):streak=0;
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(cur.opts[j]==cur.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")});
+ $("fb").innerHTML=`<b class="${ok?"ok":"no"}">${ok?"Yes!":"Not quite."}</b> <span class="why">${cur.why}</span>`;ty([$("fb")]);
+ $("score").textContent=`Score ${right}/${total} · Streak ${streak}`;$("next").hidden=false;$("next").focus()}
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.o)};$("next").onclick=next;
+document.onkeydown=e=>{if(/^[1-4]$/.test(e.key))pick(+e.key-1);else if(e.key=="Enter"&&done){e.preventDefault();next()}};
+if(window.MathJax&&MathJax.startup&&MathJax.startup.promise)MathJax.startup.promise.then(next);else next();
+</script></body></html>
