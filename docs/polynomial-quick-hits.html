@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polynomial Quick Hits</title>
+<meta name="claude:search" content="A click-through practice page for Algebra II polynomials with endless self-generating multiple-choice questions. Students classify factoring patterns (difference of squares, sum and difference of cubes, grouping, quadratic-form quartics, GCF) and read factored polynomials for leading term, end behavior, intercepts, roots and multiplicity. Graph-paper look with a running score and streak, built for projecting in class.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fc;--grid:#dbe5f3;--ink:#1c2a4a;--soft:#5b6b8c;--card:#fff;--line:#b9c8e0;--hi:#ffe866;--ok:#1f8a4c;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2b;--grid:#1d2840;--ink:#e6ecf8;--soft:#97a6c4;--card:#18223a;--line:#33456a;--hi:#6b5d00;--ok:#4fd08a;--bad:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2b;--grid:#1d2840;--ink:#e6ecf8;--soft:#97a6c4;--card:#18223a;--line:#33456a;--hi:#6b5d00;--ok:#4fd08a;--bad:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:.2em 0 .6em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tabs button{font:inherit;padding:8px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button+button{margin-left:-2px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.score{font-size:1.05rem}
+.card{background:var(--card);border:2px solid var(--ink);padding:24px;box-shadow:6px 6px 0 var(--line)}
+.q{color:var(--soft);font-size:1.1rem;margin:0 0 10px}
+.math{font-family:"STIX Two Text",Georgia,serif;font-size:clamp(1.7rem,6vw,2.6rem);margin:8px 0 22px;overflow-x:auto;white-space:nowrap}
+.math i,.opt i{font-style:italic}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{font:inherit;font-size:1.15rem;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.tabs button:focus-visible,#next:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.opt kbd{color:var(--soft);margin-right:8px;font:inherit;font-size:.85em}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.fb{margin-top:18px;min-height:1.5em;font-size:1.1rem;line-height:1.5}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.fb .why{background:var(--hi);padding:0 4px}
+#next{font:inherit;font-weight:700;margin-top:14px;padding:10px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.tip{color:var(--soft);font-size:.9rem;margin-top:14px}
+sup{font-size:.6em}
+</style></head><body><main>
+<h1>Polynomial quick hits</h1>
+<div class="bar">
+ <div class="tabs" role="group" aria-label="Question set">
+  <button data-m="fact" aria-pressed="false">Factoring type</button><button data-m="form" aria-pressed="false">Factored form</button><button data-m="mix" aria-pressed="true">Mix</button>
+ </div>
+ <div class="score" id="score">Score 0/0 · Streak 0</div>
+</div>
+<section class="card" aria-live="polite">
+ <p class="q" id="q"></p><div class="math" id="m"></div>
+ <div class="opts" id="opts"></div>
+ <div class="fb" id="fb"></div>
+ <button id="next" hidden>Next question</button>
+</section>
+<p class="tip">Keys: 1–6 to answer, Enter for the next question.</p>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],M="−";
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const xp=p=>p==0?"":p==1?"<i>x</i>":`<i>x</i><sup>${p}</sup>`;
+function mono(c,p,first){const ac=Math.abs(c),cs=(ac==1&&p>0)?"":ac;
+ return first?(c<0?M:"")+cs+xp(p):` ${c<0?M:"+"} ${cs}${xp(p)}`}
+const poly=t=>t.filter(x=>x[0]).map((x,i)=>mono(x[0],x[1],i==0)).join("");
+const lin=(k,c)=>`(${k==1?"":k}<i>x</i> ${c<0?M:"+"} ${Math.abs(c)})`;
+const fac=r=>r==0?"<i>x</i>":`(<i>x</i> ${r>0?M:"+"} ${Math.abs(r)})`;
+const num=n=>(n<0?M:"")+Math.abs(n);
+const sq=n=>Number.isInteger(Math.sqrt(Math.abs(n)));
+
+const TYPES=["Difference of squares","Sum of cubes","Difference of cubes","Grouping","Quartic as quadratic","GCF first"];
+function factQ(){
+ const t=R(0,5);let m,why;
+ if(t==0){const a=R(1,5),b=R(1,9);m=poly([[a*a,2],[-b*b,0]]);why=`Two perfect squares with a minus: ${lin(a,-b)}${lin(a,b)}`}
+ if(t==1||t==2){const a=R(1,3),b=R(1,5),s=t==1?1:-1;m=poly([[a**3,3],[s*b**3,0]]);
+  why=`Two perfect cubes with a ${s>0?"plus":"minus"}: ${lin(a,s*b)}(${poly([[a*a,2],[-s*a*b,1],[b*b,0]])})`}
+ if(t==3){let k,a,b;do{k=R(1,3);a=P([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);b=P([-7,-5,-3,-2,2,3,5,7])}while(gcd(gcd(k,k*a),gcd(b,a*b))!=1);
+  m=poly([[k,3],[k*a,2],[b,1],[a*b,0]]);why=`Four terms: ${poly([[k,2]])}${fac(-a)} ${b<0?M:"+"} ${Math.abs(b)}${fac(-a)} = (${poly([[k,2],[b,0]])})${fac(-a)}`}
+ if(t==4){let p,q;do{p=R(-9,9);q=R(-9,9)}while(!p||!q||p+q==0||p==q);
+  m=poly([[1,4],[p+q,2],[p*q,0]]);why=`Powers 4, 2, 0 — let <i>u</i> = <i>x</i><sup>2</sup>: (${poly([[1,2],[p,0]])})(${poly([[1,2],[q,0]])})`}
+ if(t==5){let g,e,c;do{g=R(2,6);e=R(0,2);c=[R(1,4),R(-9,9),R(-9,9)]}while(!c[1]||!c[2]||gcd(gcd(c[0],c[1]),c[2])!=1);
+  m=poly([[g*c[0],2+e],[g*c[1],1+e],[g*c[2],e]]);why=`Every term shares ${g}${xp(e)}: ${g}${xp(e)}(${poly([[c[0],2],[c[1],1],[c[2],0]])})`}
+ return{q:"What’s the first factoring move?",m,opts:TYPES,ans:TYPES[t],why}
+}
+
+function formQ(){
+ const a=P([1,1,-1,-1,2,-2,3,-3]),n0=R(2,3),roots=shuf([-4,-3,-2,-1,0,1,2,3,4]).slice(0,n0).sort((x,y)=>x-y);
+ let ms=roots.map(()=>P([1,1,2,3]));while(ms.reduce((s,x)=>s+x)>6)ms[ms.indexOf(Math.max(...ms))]--;
+ const n=ms.reduce((s,x)=>s+x),m=(a==1?"":a==-1?M:a)+roots.map((r,i)=>fac(r)+(ms[i]>1?`<sup>${ms[i]}</sup>`:"")).join("");
+ const k=R(0,6);let q,ans,c=[],why;
+ const fill=(f)=>{const s=new Set([ans,...c.filter(x=>x!=ans)]);let g=0;while(s.size<4&&g++<50)s.add(f());return shuf([...s].slice(0,4))};
+ if(k==0){q="Leading term when expanded?";ans=mono(a,n,1);c=[mono(-a,n,1),mono(a,n-1,1),mono(a,n+1,1)];
+  why=`Multiply the first terms: ${a}·${xp(n)} → degree ${n}`;return{q,m,opts:fill(()=>mono(R(-3,3)||1,R(2,7),1)),ans,why}}
+ if(k==1){q="End behavior?";const E=["Falls left, rises right","Rises left, falls right","Rises left, rises right","Falls left, falls right"];
+  ans=n%2?(a>0?E[0]:E[1]):(a>0?E[2]:E[3]);why=`Degree ${n} (${n%2?"odd":"even"}), leading coefficient ${a>0?"positive":"negative"}`;return{q,m,opts:E,ans,why}}
+ const L=rs=>"<i>x</i> = "+[...rs].sort((x,y)=>x-y).map(num).join(", ");
+ if(k==2){q="What are the x-intercepts?";ans=L(roots);c=[L(roots.map(r=>-r)),L(roots.map((r,i)=>i?r:-r||1)),L(roots.map((r,i)=>i==roots.length-1?r+1:r))];
+  why="Set each factor equal to 0 — the sign flips";return{q,m,opts:fill(()=>L(roots.map(r=>r+R(-2,2)))),ans,why}}
+ const i=R(0,roots.length-1),r=roots[i];
+ if(k==3){q=`Multiplicity of the root <i>x</i> = ${num(r)}?`;ans=String(ms[i]);why=`The exponent on ${fac(r)} is ${ms[i]}`;return{q,m,opts:["1","2","3","4"],ans,why}}
+ if(k==4){q=`At <i>x</i> = ${num(r)}, the graph…`;const O=["Crosses straight through","Bounces (touches and turns)","Crosses with a flattened wiggle"];
+  ans=ms[i]==1?O[0]:ms[i]%2?O[2]:O[1];why=`Multiplicity ${ms[i]}: ${ms[i]%2?"odd → crosses":"even → bounces"}`;return{q,m,opts:O,ans,why}}
+ if(k==5){q="What’s the y-intercept?";const y=roots.reduce((s,r,j)=>s*(-r)**ms[j],a);ans=num(y)+(0);ans=`(0, ${num(y)})`;
+  c=[`(0, ${num(-y)})`,`(0, ${num(y/a)})`,`(${num(y)}, 0)`];why=roots.includes(0)?"0 is a root, so the graph passes through the origin":`Plug in <i>x</i> = 0: ${a} · ${roots.map((r,j)=>`(${num(-r)})${ms[j]>1?`<sup>${ms[j]}</sup>`:""}`).join(" · ")} = ${num(y)}`;
+  return{q,m,opts:fill(()=>`(0, ${num(y+R(-12,12))})`),ans,why}}
+ q="Degree of this polynomial?";ans=String(n);why=`Add the exponents: ${ms.join(" + ")} = ${n}`;
+ c=[String(roots.length),String(n+1),String(n-1)];
+ return{q,m,opts:fill(()=>String(R(2,7))),ans,why}
+}
+
+let mode="mix",cur,done,right=0,total=0,streak=0;const $=id=>document.getElementById(id);
+function next(){
+ cur=mode=="fact"?factQ():mode=="form"?formQ():(Math.random()<.5?factQ():formQ());done=false;
+ $("q").innerHTML=cur.q;$("m").innerHTML=cur.m;$("fb").innerHTML="";$("next").hidden=true;
+ $("opts").innerHTML=cur.opts.map((o,i)=>`<button class="opt" data-o="${i}"><kbd>${i+1}</kbd>${o}</button>`).join("");
+ $("opts").firstChild.focus();
+}
+function pick(i){
+ if(done||i>=cur.opts.length)return;done=true;total++;
+ const ok=cur.opts[i]==cur.ans;ok?(right++,streak++):streak=0;
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(cur.opts[j]==cur.ans)b.classList.add("right");else if(j==i)b.classList.add("wrong")});
+ $("fb").innerHTML=`<b class="${ok?"ok":"no"}">${ok?"Yes!":"Not quite."}</b> <span class="why">${cur.why}</span>`;
+ $("score").textContent=`Score ${right}/${total} · Streak ${streak}`;$("next").hidden=false;$("next").focus();
+}
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.o)};
+$("next").onclick=next;
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x==b));next()});
+document.onkeydown=e=>{if(/^[1-6]$/.test(e.key))pick(+e.key-1);else if(e.key=="Enter"&&done){e.preventDefault();next()}};
+next();
+</script></body></html>
