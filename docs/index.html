@@ -63,14 +63,13 @@
       }
     </script>
     <style>
-      .home-quick-hits { grid-column: 1 / -1; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: #fffdf9; }
-      .home-quick-hits > h2 { margin: 0 0 .8rem; color: var(--maroon-700); font-size: 1.1rem; }
-      .quick-hits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 1.25rem; }
-      .quick-hits-card { min-width: 0; }
+      .quick-hits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+      .quick-hits-card { min-width: 0; padding: .9rem 1rem 1rem; }
+      .quick-hits-card + .quick-hits-card { border-left: 1px solid var(--line); }
       .quick-hits-card h3 { margin: 0 0 .4rem; font-size: .85rem; color: var(--maroon-700); }
       .quick-hits-card a { display: block; width: fit-content; max-width: 100%; margin: .3rem 0; color: var(--maroon-700); font-size: .85rem; line-height: 1.5; text-underline-offset: .2em; }
       .quick-hits-card a:focus-visible { outline: 2px solid var(--maroon-700); outline-offset: 3px; }
-      @media (max-width: 640px) { .quick-hits-grid { grid-template-columns: 1fr; } }
+      @media (max-width: 640px) { .quick-hits-grid { grid-template-columns: 1fr; } .quick-hits-card + .quick-hits-card { border-left: 0; border-top: 1px solid var(--line); } }
     </style>
   </head>
   <body id="top">
@@ -192,7 +191,7 @@
         </section>
 
 
-        <section class="home-quick-hits" aria-labelledby="quick-hits-title">
+        <section class="home-quick-hits next-assessments-panel" aria-labelledby="quick-hits-title">
           <h2 id="quick-hits-title">Quick Hits</h2>
           <div class="quick-hits-grid">
             <article class="quick-hits-card">
