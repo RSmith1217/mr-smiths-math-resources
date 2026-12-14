@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antiderivatives explorer</title>
+<meta name="claude:search" content="An interactive AP Calculus AB explorer for antiderivatives and indefinite integrals, with all mathematics typeset in LaTeX. Students drag the constant of integration through a family of curves, click to solve initial-value problems, try the power rule and common antiderivatives, practise generated integrals with worked solutions, find errors in sample work, and run a particle-motion simulator. Graph-paper look with blue ink and a red pencil accent, like a classroom calculus applet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#15171c,#ece9e2);--mute:light-dark(#5a6070,#9aa1b0);--grid:light-dark(#e3e9f4,#232834);--axis:light-dark(#9aa6bd,#4a5366);--blue:light-dark(#1f4fd1,#7f9fff);--blueT:light-dark(#e8eefc,#1b2440);--red:light-dark(#dc3a22,#ff6c53);--card:light-dark(#f5f7fb,#1a1d24);--line:light-dark(#d6dce8,#2c3240)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.katex{font-size:1.08em}.katex-display{margin:.3em 0;overflow-x:auto;overflow-y:hidden}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--blue)}button.pri{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+input[type=number],select{font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);width:100%}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 6px;font-weight:800}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+canvas{display:block;width:100%;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;padding-top:22px}
+header h1{margin:0;font-size:clamp(30px,4.6vw,48px);line-height:1.05;font-weight:800}
+header p{margin:4px 0 16px;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto;width:100%}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;opacity:.8}
+nav a[aria-current=true]{background:var(--bg);color:var(--blue);opacity:1}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Antiderivatives &amp; indefinite integrals</h1>
+      <p>AP Calculus AB · Unit 4, Lesson 1 · Days 1 and 2</p>
+    </div>
+    <nav id="tabs">
+      <a href="#family">Family of curves</a>
+      <a href="#rules">Rules lab</a>
+      <a href="#practice">Practice</a>
+      <a href="#errors">Find the error</a>
+      <a href="#motion">Motion</a>
+    </nav>
+  </div>
+</header>
+
+<div id="pal" hidden><i id="cInk" style="color:var(--ink)"></i><i id="cMute" style="color:var(--mute)"></i><i id="cGrid" style="color:var(--grid)"></i><i id="cAxis" style="color:var(--axis)"></i><i id="cBlue" style="color:var(--blue)"></i><i id="cRed" style="color:var(--red)"></i><i id="cBg" style="color:var(--bg)"></i></div>
+
+<style>
+main section{padding:28px 0 48px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.board{position:relative;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.gl{position:absolute;top:6px;right:10px;font-weight:700;font-size:14px;background:var(--bg);padding:0 6px;border-radius:6px}
+.panel{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:14px}
+.panel label,.lab{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;background:var(--blueT);color:var(--blue);border-radius:8px;padding:1px 8px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cap{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px;color:var(--mute);border-top:1.5px solid var(--line)}
+.pw{display:flex;flex-wrap:wrap;gap:6px}
+.pw button{min-width:56px;padding:0 12px}
+.pw button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.eq{font-size:20px;color:var(--ink)}.eq .hi{color:var(--blue)}
+</style>
+<main class="wrap">
+
+<section id="v-family" data-view="family">
+  <h2>Every antiderivative is a vertical shift of every other</h2>
+  <p class="lead">If \(F'(x)=f(x)\), the whole family \(F(x)+C\) has the same slope at every \(x\). Slide \(C\) to move through the family, slide \(x_0\) to compare tangent lines, and click the graph to pick the one curve through a point — an initial-value problem.</p>
+  <div class="two">
+    <div>
+      <div class="board"><canvas id="famCv" style="aspect-ratio:16/11"></canvas>
+        <div class="cap"><span>Click anywhere to set an initial condition</span><span id="famPt"></span></div></div>
+      <div class="board" style="margin-top:12px"><canvas id="fCv" style="aspect-ratio:16/4.2"></canvas><div class="gl">\(y=f(x)\)</div>
+        <div class="cap"><span>The integrand: the height of \(f(x_0)\) is the slope of every curve above at \(x_0\)</span></div></div>
+    </div>
+    <div class="panel">
+      <div><span class="lab">Integrand \(f(x)\)</span><div class="pw" id="famBtns" role="group" aria-label="Integrand"></div></div>
+      <div class="eq" id="famEq"></div>
+      <div><label for="cS">Constant of integration <span id="cV"></span></label><input type="range" id="cS" min="-6" max="6" step="0.1" value="0"></div>
+      <div id="c2Box" hidden><label><input type="checkbox" id="c2On"> Use a separate constant for \(x&lt;0\)</label>
+        <div id="c2Wrap" hidden><label for="c2S">Constant for \(x&lt;0\): <span id="c2V"></span></label><input type="range" id="c2S" min="-6" max="6" step="0.1" value="0"></div>
+        <p class="note">Exploration 6: \(\frac{1}{x^2}\) is undefined at \(x=0\), so its domain is two intervals. Each piece can carry its own constant, and both functions are still antiderivatives.</p></div>
+      <div><label for="xS">Compare slopes at <span id="xV"></span></label><input type="range" id="xS" min="0" max="1" step="0.001" value="0.62"></div>
+      <p id="slopeTxt" style="margin:0"></p>
+      <div id="ivp" class="note">No point chosen yet. Click the graph to choose \((a,b)\) and solve for \(C\).</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.card{min-height:110px;text-align:left;padding:12px 14px;display:grid;gap:6px;align-content:start;background:var(--card);border-color:transparent;font-size:17px}
+.card .a{color:var(--blue);border-radius:6px}
+.card[aria-expanded=false] .a{background:var(--grid)}.card[aria-expanded=false] .a>*{visibility:hidden}
+.rtab{width:100%;border-collapse:collapse}.rtab td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.rtab td:first-child{font-weight:700;width:30%}.rtab td:last-child .katex{white-space:nowrap}.tw{overflow-x:auto}
+h3{margin:30px 0 10px;font-size:22px}
+#pwEq{font-size:clamp(22px,3.6vw,32px);padding:10px 0}
+</style>
+<section id="v-rules" data-view="rules" hidden>
+  <h2>The power rule works for every exponent except \(-1\)</h2>
+  <p class="lead">Exploration 3: add one to the exponent, then divide by the new exponent. Pick an exponent \(n\) to see the rule, and why \(n=-1\) needs \(\ln|x|\) instead.</p>
+  <div class="two">
+    <div class="panel" style="padding:24px">
+      <span class="lab">Exponent \(n\)</span>
+      <div class="pw" id="pw" role="group" aria-label="Exponent n"></div>
+      <div id="pwEq"></div>
+      <div id="pwWhy"></div>
+    </div>
+    <div class="panel">
+      <strong>Basic integration rules</strong>
+      <div class="tw"><table class="rtab"><tbody>
+        <tr><td>Constant</td><td>\(\displaystyle\int k\,dx = kx + C\)</td></tr>
+        <tr><td>Constant multiple</td><td>\(\displaystyle\int k f(x)\,dx = kF(x) + C\)</td></tr>
+        <tr><td>Sum and difference</td><td>\(\displaystyle\int [f(x)\pm g(x)]\,dx = F(x)\pm G(x) + C\)</td></tr>
+        <tr><td>Power</td><td>\(\displaystyle\int x^n\,dx = \frac{x^{n+1}}{n+1} + C,\ n\ne -1\)</td></tr>
+        <tr><td>Special case</td><td>\(\displaystyle\int \frac{1}{x}\,dx = \ln|x| + C\)</td></tr>
+      </tbody></table></div>
+      <p class="note">Here \(k\) is a constant, and \(F\) and \(G\) are antiderivatives of \(f\) and \(g\) on a common interval.</p>
+    </div>
+  </div>
+  <h3>Common antiderivatives — tap a card to check yourself</h3>
+  <div class="row" style="margin-bottom:10px"><button id="flipAll">Reveal all</button><button id="hideAll">Hide all</button></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<style>
+.prob{background:var(--card);border-radius:14px;padding:26px 22px;display:grid;gap:16px}
+.prob .q{font-size:clamp(20px,3.4vw,28px)}
+.steps{display:grid;gap:8px}
+.steps div{background:var(--bg);border-radius:10px;padding:10px 14px}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+.score b{font-size:28px;color:var(--blue)}
+#pAns{font-size:22px}
+</style>
+<section id="v-practice" data-view="practice" hidden>
+  <h2>Integrate, then check by differentiating</h2>
+  <p class="lead">Work each integral on paper first. Reveal the term-by-term solution, then mark yourself honestly. Problems are generated fresh each time.</p>
+  <div class="two">
+    <div class="prob">
+      <div class="note">Evaluate the indefinite integral.</div>
+      <div class="q" id="pQ"></div>
+      <div id="pSol" hidden>
+        <div class="steps" id="pSteps"></div>
+        <div id="pAns"></div>
+        <p class="note">Check: differentiating each term returns the integrand, and \(\frac{d}{dx}[C]=0\). ✓</p>
+      </div>
+      <div class="row"><button class="pri" id="pShow">Show solution</button><button id="pGot" hidden>I got it</button><button id="pMiss" hidden>Not yet</button><button id="pNext">New problem</button></div>
+    </div>
+    <div class="panel">
+      <div><label for="pLvl">Problem type</label>
+        <select id="pLvl"><option value="power">Power rule (Day 1, Exploration 3)</option><option value="mixed" selected>Mixed rules (Examples 1–2)</option><option value="chain">Reverse chain rule (Example 4)</option></select></div>
+      <div class="score"><span><b id="sGot">0</b><br>correct</span><span><b id="sTot">0</b><br>attempted</span><span><b id="sStr">0</b><br>streak</span></div>
+      <p class="note">Rewrite first: radicals become fractional exponents, \(\sqrt{x}=x^{1/2}\), and \(\frac{1}{x^k}=x^{-k}\), before you use the power rule.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.errs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.err{background:var(--card);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
+.err .claim{font-size:19px}
+.bad{color:var(--red);background:linear-gradient(transparent 47%,var(--red) 47%,var(--red) 53%,transparent 53%)}
+.err .fix{border-left:4px solid var(--red);padding-left:12px}
+</style>
+<section id="v-errors" data-view="errors" hidden>
+  <h2>Each student's answer below is wrong — can you say why?</h2>
+  <p class="lead">Example 5: differentiate the claimed answer. If you don't get the integrand back, the antiderivative is wrong. Decide first, then reveal.</p>
+  <div class="errs" id="errs"></div>
+</section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts div>span:first-child{color:var(--mute);font-weight:700}
+.live{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 12px;font-size:15px;border-top:1.5px solid var(--line)}
+</style>
+<section id="v-motion" data-view="motion" hidden>
+  <h2>Integrate acceleration to get velocity, then velocity to get position</h2>
+  <p class="lead">Exploration 5 and Practice 11: \(a(t)=pt+q\). Each integration brings a new constant, fixed by an initial condition — \(v(0)\) for velocity and \(s(0)\) for position. Play the particle and watch the signs of \(v\) and \(a\).</p>
+  <div class="mgrid">
+    <div>
+      <div class="board"><canvas id="lineCv" style="aspect-ratio:16/3"></canvas>
+        <div class="live" id="live"></div></div>
+      <div class="row" style="margin:10px 0"><button class="pri" id="play">Play</button><input type="range" id="tS" min="0" max="1" step="0.001" value="0" aria-label="Time" style="flex:1 1 200px"></div>
+      <div class="board"><canvas id="sCv" style="aspect-ratio:16/4.5"></canvas><div class="gl">position \(s(t)\)</div></div>
+      <div class="board" style="margin-top:10px"><canvas id="vCv" style="aspect-ratio:16/4.5"></canvas><div class="gl">velocity \(v(t)\)</div></div>
+      <div class="board" style="margin-top:10px"><canvas id="aCv" style="aspect-ratio:16/4.5"></canvas><div class="gl">acceleration \(a(t)\)</div></div>
+      <p class="note">Shaded on the velocity graph: blue where the particle speeds up (\(v\) and \(a\) share a sign), red where it slows down.</p>
+    </div>
+    <div class="panel">
+      <div class="row"><button id="pre1">Exploration 5</button><button id="pre2">Practice 11</button></div>
+      <div class="ins">
+        <div><label for="mp">\(p\) in \(a(t)=pt+q\)</label><input type="number" id="mp" step="1"></div>
+        <div><label for="mq">\(q\)</label><input type="number" id="mq" step="1"></div>
+        <div><label for="mv">\(v(0)\)</label><input type="number" id="mv" step="1"></div>
+        <div><label for="ms">\(s(0)\)</label><input type="number" id="ms" step="1"></div>
+        <div><label for="mT">End time \(T\)</label><input type="number" id="mT" step="1" min="1"></div>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=(s,d)=>window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):s;
+const M=s=>s.replace(/\\\((.+?)\\\)/g,(_,t)=>K(t));
+const tf=x=>{if(Math.abs(x)<1e-9)x=0;return String(Number(x.toFixed(3)))};
+const cs=v=>v<0?`-${tf(-v)}`:`+${tf(v)}`;
+const axisLbl=x=>tf(x).replace('-','−');
+let C={};
+function readPal(){for(const k of['Ink','Mute','Grid','Axis','Blue','Red','Bg'])C[k]=getComputedStyle($('c'+k)).color}
+readPal();
+
+function setup(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w:r.width,h:r.height}}
+function niceStep(span){const raw=span/8,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function frame(g,w,h,xr,yr,o={}){
+  const X=x=>(x-xr[0])/(xr[1]-xr[0])*w, Y=y=>h-(y-yr[0])/(yr[1]-yr[0])*h;
+  g.clearRect(0,0,w,h);g.lineWidth=1;g.strokeStyle=C.Grid;
+  const sx=o.sx||niceStep(xr[1]-xr[0]), sy=o.sy||niceStep(yr[1]-yr[0]);
+  g.beginPath();for(let x=Math.ceil(xr[0]/sx)*sx;x<=xr[1];x+=sx){g.moveTo(X(x),0);g.lineTo(X(x),h)}
+  for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1];y+=sy){g.moveTo(0,Y(y));g.lineTo(w,Y(y))}g.stroke();
+  g.strokeStyle=C.Axis;g.lineWidth=1.5;g.beginPath();g.moveTo(0,Y(0));g.lineTo(w,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),h);g.stroke();
+  g.fillStyle=C.Mute;g.font='italic 12px "Times New Roman", serif';g.textAlign='center';
+  for(let x=Math.ceil(xr[0]/sx)*sx;x<=xr[1]+1e-9;x+=sx){if(Math.abs(x)>1e-9&&X(x)>12&&X(x)<w-12)g.fillText(axisLbl(x),X(x),Math.min(h-4,Math.max(14,Y(0)+15)))}
+  g.textAlign='left';
+  for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1]+1e-9;y+=sy){if(Math.abs(y)>1e-9&&Y(y)>12&&Y(y)<h-6)g.fillText(axisLbl(y),Math.min(w-30,Math.max(4,X(0)+5)),Y(y)-3)}
+  return{X,Y};
+}
+function curve(g,X,Y,fn,a,b,h,brk){g.beginPath();let pen=false,py;const n=400;
+  for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;if(brk!==undefined&&Math.abs(x-brk)<(b-a)/n){pen=false;continue}
+    const y=fn(x),py2=Y(y);if(!isFinite(y)||py2<-2000||py2>h+2000){pen=false;continue}
+    if(pen&&Math.abs(py2-py)>h*1.5)pen=false;
+    pen?g.lineTo(X(x),py2):g.moveTo(X(x),py2);pen=true;py=py2}g.stroke()}
+
+/* ---------- Family ---------- */
+const fams=[
+ {f:'2x-4',p:1,F:'x^2-4x',Fs:a=>`(${a})^2-4(${a})`,ff:x=>2*x-4,Ff:x=>x*x-4*x,xr:[-2,6],yr:[-10,10]},
+ {f:'6x^2-4x',p:1,F:'2x^3-2x^2',Fs:a=>`2(${a})^3-2(${a})^2`,ff:x=>6*x*x-4*x,Ff:x=>2*x**3-2*x*x,xr:[-1.5,2.5],yr:[-8,8]},
+ {f:'3x^2-6x',p:1,F:'x^3-3x^2',Fs:a=>`(${a})^3-3(${a})^2`,ff:x=>3*x*x-6*x,Ff:x=>x**3-3*x*x,xr:[-2,4],yr:[-10,8]},
+ {f:'\\cos x',F:'\\sin x',Fs:a=>`\\sin(${a})`,ff:Math.cos,Ff:Math.sin,xr:[-6.5,6.5],yr:[-5,5]},
+ {f:'e^x',F:'e^x',Fs:a=>`e^{${a}}`,ff:Math.exp,Ff:Math.exp,xr:[-4,2.5],yr:[-6,10]},
+ {f:'\\frac{1}{x^2}',F:'-\\frac{1}{x}',Fs:a=>`-\\frac{1}{${a}}`,ff:x=>1/(x*x),Ff:x=>-1/x,xr:[-4,4],yr:[-8,8],split:true}
+];
+$('famBtns').innerHTML=fams.map((o,i)=>`<button aria-pressed="false" data-i="${i}">${K(o.f)}</button>`).join('');
+let fi=0,pt=null;
+const famC=()=>+$('cS').value, famC2=()=>$('c2On').checked?+$('c2S').value:famC();
+const xAt=()=>{const o=fams[fi];let x=o.xr[0]+(o.xr[1]-o.xr[0])*$('xS').value;if(o.split&&Math.abs(x)<.15)x=.15;return x};
+const Fc=(x,c,c2)=>fams[fi].Ff(x)+(fams[fi].split&&x<0?c2:c);
+function drawFam(){
+  const o=fams[fi],{g,w,h}=setup($('famCv')),{X,Y}=frame(g,w,h,o.xr,o.yr);
+  const x0=xAt(),m=o.ff(x0),c=famC(),c2=famC2(),brk=o.split?0:undefined;
+  g.strokeStyle=C.Axis;g.globalAlpha=.55;g.lineWidth=1.2;
+  for(let k=-6;k<=6;k++)curve(g,X,Y,x=>Fc(x,k,k),o.xr[0],o.xr[1],h,brk);
+  g.globalAlpha=1;
+  g.setLineDash([5,5]);g.strokeStyle=C.Red;g.lineWidth=1.3;g.beginPath();g.moveTo(X(x0),0);g.lineTo(X(x0),h);g.stroke();g.setLineDash([]);
+  const L=(o.xr[1]-o.xr[0])*.07;g.lineWidth=2;
+  for(let k=-6;k<=6;k+=2){const y=Fc(x0,k,k);g.beginPath();g.moveTo(X(x0-L),Y(y-m*L));g.lineTo(X(x0+L),Y(y+m*L));g.stroke()}
+  g.strokeStyle=C.Blue;g.lineWidth=3.2;curve(g,X,Y,x=>Fc(x,c,c2),o.xr[0],o.xr[1],h,brk);
+  g.lineWidth=2.6;const y0=Fc(x0,c,c2);g.beginPath();g.moveTo(X(x0-L*1.4),Y(y0-m*L*1.4));g.lineTo(X(x0+L*1.4),Y(y0+m*L*1.4));g.stroke();
+  if(pt){g.fillStyle=C.Red;g.beginPath();g.arc(X(pt[0]),Y(pt[1]),6,0,7);g.fill();g.strokeStyle=C.Bg;g.lineWidth=2;g.stroke()}
+  const F2=setup($('fCv'));let lo=0,hi=0;
+  for(let i=0;i<=200;i++){const x=o.xr[0]+(o.xr[1]-o.xr[0])*i/200;if(o.split&&Math.abs(x)<.35)continue;const v=o.ff(x);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const pad=(hi-lo)*.12||1,P=frame(F2.g,F2.w,F2.h,o.xr,[lo-pad,hi+pad]);
+  F2.g.strokeStyle=C.Ink;F2.g.lineWidth=2.2;curve(F2.g,P.X,P.Y,o.ff,o.xr[0],o.xr[1],F2.h,brk);
+  F2.g.strokeStyle=C.Red;F2.g.setLineDash([4,4]);F2.g.beginPath();F2.g.moveTo(P.X(x0),P.Y(0));F2.g.lineTo(P.X(x0),P.Y(m));F2.g.stroke();F2.g.setLineDash([]);
+  F2.g.fillStyle=C.Red;F2.g.beginPath();F2.g.arc(P.X(x0),P.Y(m),5.5,0,7);F2.g.fill();
+  $('cV').innerHTML=K(`C=${tf(c)}`);$('c2V').innerHTML=K(`C_2=${tf(+$('c2S').value)}`);$('xV').innerHTML=K(`x_0=${tf(x0)}`);
+  const Fx=o.split&&$('c2On').checked?`F(x)=\\begin{cases}${o.F}${cs(c2)}, & x<0\\\\ ${o.F}${cs(c)}, & x>0\\end{cases}`:`F(x)=${o.F}${cs(c)}`;
+  $('famEq').innerHTML=K(`\\int ${o.p?`(${o.f})`:o.f}\\,dx=${o.F}+C`,true)+`<div class="hi">${K(Fx,true)}</div>`;
+  $('slopeTxt').innerHTML=M(`At \\(x_0=${tf(x0)}\\), <strong>every</strong> curve in the family has slope <span class="chip">\\(f(${tf(x0)})=${tf(m)}\\)</span>. The red tangent segments are parallel, so the curves differ only by a vertical shift.`);
+}
+function setFam(i){fi=i;pt=null;[...$('famBtns').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('c2Box').hidden=!fams[fi].split;
+  $('ivp').innerHTML=M('No point chosen yet. Click the graph to choose \\((a,b)\\) and solve for \\(C\\).');$('famPt').textContent='';drawFam()}
+$('famBtns').onclick=e=>{const b=e.target.closest('button');if(b)setFam(+b.dataset.i)};
+for(const id of['cS','c2S','xS'])$(id).oninput=()=>{if(id!=='xS'){pt=null;$('famPt').textContent=''}drawFam()};
+$('c2On').onchange=()=>{$('c2Wrap').hidden=!$('c2On').checked;if($('c2On').checked)$('c2S').value=$('cS').value;drawFam()};
+$('famCv').addEventListener('click',e=>{
+  const o=fams[fi],r=e.currentTarget.getBoundingClientRect();
+  let a=o.xr[0]+(e.clientX-r.left)/r.width*(o.xr[1]-o.xr[0]),b=o.yr[1]-(e.clientY-r.top)/r.height*(o.yr[1]-o.yr[0]);
+  a=Math.round(a*2)/2;b=Math.round(b*2)/2;if(o.split&&a===0)a=.5;
+  const Cv=b-o.Ff(a);pt=[a,b];
+  const side=o.split&&a<0&&$('c2On').checked?'c2S':'cS';
+  if(Math.abs(Cv)<=6)$(side).value=Cv;
+  $('famPt').innerHTML=K(`(${tf(a)},\\,${tf(b)})`);
+  $('ivp').innerHTML=`<strong style="color:var(--ink)">Initial condition ${K(`F(${tf(a)})=${tf(b)}`)}</strong>`+
+    K(`\\begin{aligned}${tf(b)}&=${o.Fs(tf(a))}+C\\\\ ${tf(b)}&=${tf(o.Ff(a))}+C\\\\ C&=${tf(Cv)}\\end{aligned}`,true)+
+    `Particular solution: <span style="color:var(--blue)">${K(`y=${o.F}${cs(Cv)}`)}</span>`+
+    (o.split?M(`<br>Valid on \\(${a<0?'x<0':'x>0'}\\), the interval containing \\(x=${tf(a)}\\).`):'')+(Math.abs(Cv)>6?'<br>This curve sits outside the slider range.':'');
+  drawFam();
+});
+
+/* ---------- Rational helpers (TeX) ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const R=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const fr=r=>r.d===1?`${Math.abs(r.n)}`:`\\frac{${Math.abs(r.n)}}{${r.d}}`;
+const mono=(r,body)=>!body?fr(r):(Math.abs(r.n)===1&&r.d===1?body:fr(r)+body);
+const sg=r=>r.n<0?-1:1;
+const ex=m=>m.d===1?`${m.n}`:`${m.n}/${m.d}`;
+const xp=m=>m.n===0?'':(m.n===1&&m.d===1?'x':`x^{${ex(m)}}`);
+
+/* ---------- Rules lab ---------- */
+const ns=[[-3,1],[-2,1],[-3,2],[-1,1],[-1,2],[0,1],[1,3],[1,2],[1,1],[3,2],[2,1],[3,1],[10,1]];
+const nT=(p,q)=>q===1?`${p}`:`${p<0?'-':''}\\tfrac{${Math.abs(p)}}{${q}}`;
+$('pw').innerHTML=ns.map(([p,q],i)=>`<button aria-pressed="false" data-i="${i}">${K(nT(p,q))}</button>`).join('');
+function powAns(n){const m=R(n.n+n.d,n.d),c=R(m.d,m.n);
+  if(m.d===1&&Math.abs(m.n)>1)return`${m.n<0?'-':''}\\frac{${xp(m)}}{${Math.abs(m.n)}}`;
+  return(sg(c)<0?'-':'')+mono(c,xp(m))}
+function showPow(i){
+  [...$('pw').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const[p,q]=ns[i],n=R(p,q),lhs=p===q?'x':p===0?'x^{0}':`x^{${ex(n)}}`;
+  if(p===-1&&q===1){$('pwEq').innerHTML=K(`\\int x^{-1}\\,dx=\\ln|x|+C`,true);
+    $('pwWhy').innerHTML=M(`<p>The rule would give \\(\\frac{x^{0}}{0}\\), a division by zero. Instead we use what we know from differentiation: \\(\\frac{d}{dx}\\ln|x|=\\frac{1}{x}\\) for every \\(x\\ne0\\). The absolute value keeps the answer valid for negative \\(x\\) too (Practice 16).</p>`);return}
+  const m=R(p+q,q),ans=powAns(n);
+  $('pwEq').innerHTML=K(`\\int ${lhs}\\,dx=${ans}+C`,true);
+  $('pwWhy').innerHTML=M(`<p>New exponent: \\(${nT(p,q)}+1=${nT(m.n,m.d)}\\). Divide by it${q>1?`, which is the same as multiplying by \\(${nT(m.d,m.n)}\\)`:''}.</p><p class="note">Check: \\(\\frac{d}{dx}\\left[${ans}\\right]=${p===0?'1':lhs}\\) ✓</p>`);
+}
+$('pw').onclick=e=>{const b=e.target.closest('button');if(b)showPow(+b.dataset.i)};
+showPow(10);
+const fc=[['e^x','e^x+C'],['a^x,\\ a>0,\\ a\\ne1','\\frac{a^x}{\\ln a}+C'],['\\frac{1}{x}','\\ln|x|+C'],['\\sin x','-\\cos x+C'],['\\cos x','\\sin x+C'],['\\sec^2 x','\\tan x+C'],['\\csc^2 x','-\\cot x+C'],['\\sec x\\tan x','\\sec x+C'],['\\csc x\\cot x','-\\csc x+C'],['\\frac{1}{1+x^2}','\\arctan x+C'],['\\frac{1}{\\sqrt{1-x^2}}','\\arcsin x+C'],['k\\ \\text{(constant)}','kx+C']];
+$('cards').innerHTML=fc.map(([q,a])=>`<button class="card" aria-expanded="false"><span>${K(`\\int ${q.includes('(')||q.includes(',')?`${q}`:q}\\,dx`)}</span><span class="a">${K(`=${a}`)}</span></button>`).join('');
+$('cards').onclick=e=>{const b=e.target.closest('.card');if(b)b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')};
+$('flipAll').onclick=()=>[...$('cards').children].forEach(b=>b.setAttribute('aria-expanded','true'));
+$('hideAll').onclick=()=>[...$('cards').children].forEach(b=>b.setAttribute('aria-expanded','false'));
+
+/* ---------- Practice ---------- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const coef=()=>rnd([1,2,3,4,5,6,7,8,9])*(Math.random()<.3?-1:1);
+const trig=(fn,k)=>k===1?`\\${fn} x`:`\\${fn}(${k}x)`;
+const T={
+ power(){const a=coef(),A=Math.abs(a),n=rnd([R(0),R(1),R(2),R(3),R(4),R(5),R(-2),R(-3),R(-4),R(1,2),R(-1,2),R(3,2),R(1,3)]);
+   let ih;
+   if(n.d===1&&n.n<0)ih=`\\frac{${A}}{x^{${-n.n}}}`;else if(n.n===1&&n.d===2)ih=mono(R(a),'\\sqrt{x}');else if(n.n===-1&&n.d===2)ih=`\\frac{${A}}{\\sqrt{x}}`;else if(n.n===1&&n.d===3)ih=mono(R(a),'\\sqrt[3]{x}');else ih=mono(R(a),xp(n));
+   const m=R(n.n+n.d,n.d),c=R(a*m.d,m.n);
+   const tip=n.d===1&&n.n<0?`Rewrite as \\(${a===1?'':a===-1?'-':a}x^{${ex(n)}}\\), then use the power rule.`:n.d>1?`Rewrite the radical as \\(x^{${ex(n)}}\\), then use the power rule.`:n.n===0?'Constant rule: \\(\\int k\\,dx=kx+C\\).':'Power rule: add 1 to the exponent, divide by the new exponent.';
+   return{s:sg(R(a)),i:ih,as:sg(c),a:mono(c,xp(m)),tip}},
+ recip(){const a=coef();return{s:sg(R(a)),i:`\\frac{${Math.abs(a)}}{x}`,as:sg(R(a)),a:mono(R(a),'\\ln|x|'),tip:'The power rule fails at \\(n=-1\\), so use \\(\\ln|x|\\).'}},
+ exp(k=1){const a=coef(),kx=k===1?'x':k===-1?'-x':`${k}x`,b=`e^{${kx}}`,c=R(a,k);return{s:sg(R(a)),i:mono(R(a),b),as:sg(c),a:mono(c,b),tip:k===1?'\\(e^x\\) is its own antiderivative.':`Reverse chain rule: divide by the inner derivative, \\(${k}\\).`}},
+ sin(k=1){const a=coef(),c=R(-a,k);return{s:sg(R(a)),i:mono(R(a),trig('sin',k)),as:sg(c),a:mono(c,trig('cos',k)),tip:k===1?'\\(\\int\\sin x\\,dx=-\\cos x+C\\).':`Antiderivative \\(-${trig('cos',k)}\\), then divide by \\(${k}\\).`}},
+ cos(k=1){const a=coef(),c=R(a,k);return{s:sg(R(a)),i:mono(R(a),trig('cos',k)),as:sg(c),a:mono(c,trig('sin',k)),tip:k===1?'\\(\\int\\cos x\\,dx=\\sin x+C\\).':`Antiderivative \\(${trig('sin',k)}\\), then divide by \\(${k}\\).`}},
+ sec2(){const a=coef();return{s:sg(R(a)),i:mono(R(a),'\\sec^2 x'),as:sg(R(a)),a:mono(R(a),'\\tan x'),tip:'\\(\\frac{d}{dx}\\tan x=\\sec^2 x\\).'}},
+ csc2(){const a=coef();return{s:sg(R(a)),i:mono(R(a),'\\csc^2 x'),as:-sg(R(a)),a:mono(R(a),'\\cot x'),tip:'\\(\\frac{d}{dx}\\cot x=-\\csc^2 x\\), so the sign flips.'}},
+ bx(){const a=coef(),b=rnd([2,3,5,10]),A=Math.abs(a);return{s:sg(R(a)),i:mono(R(a),`${b}^{x}`),as:sg(R(a)),a:`\\frac{${A===1?'':A+'\\cdot '}${b}^{x}}{\\ln ${b}}`,tip:'\\(\\int a^x\\,dx=\\frac{a^x}{\\ln a}+C\\).'}},
+ atan(){const a=coef();return{s:sg(R(a)),i:`\\frac{${Math.abs(a)}}{1+x^2}`,as:sg(R(a)),a:mono(R(a),'\\arctan x'),tip:'\\(\\frac{d}{dx}\\arctan x=\\frac{1}{1+x^2}\\).'}},
+ asin(){const a=coef();return{s:sg(R(a)),i:`\\frac{${Math.abs(a)}}{\\sqrt{1-x^2}}`,as:sg(R(a)),a:mono(R(a),'\\arcsin x'),tip:'\\(\\frac{d}{dx}\\arcsin x=\\frac{1}{\\sqrt{1-x^2}}\\).'}},
+ linp(){const m=rnd([2,3,4,5]),b=rnd([1,2,3,-1,-2,-5]),n=rnd([2,3,4,5]),inner=`${m}x${b<0?'-':'+'}${Math.abs(b)}`,c=R(1,m*(n+1));
+   return{s:1,i:`(${inner})^{${n}}`,as:1,a:mono(c,`(${inner})^{${n+1}}`),tip:`Power rule on the whole binomial, then divide by the inner derivative, \\(${m}\\).`}}
+};
+const join=(arr,k)=>arr.map((t,i)=>{const s=k==='a'?t.as:t.s,h=k==='a'?t.a:t.i;return i===0?(s<0?'-':'')+h:` ${s<0?'-':'+'} ${h}`}).join('');
+let score={g:0,t:0,s:0};
+function gen(){
+  const lv=$('pLvl').value;let terms=[];
+  if(lv==='power'){const n=rnd([1,2,2,3]);while(terms.length<n)terms.push(Math.random()<.12?T.recip():T.power())}
+  else if(lv==='mixed'){const pool=['power','power','recip','exp','sin','cos','sec2','csc2','bx','atan','asin'];const n=rnd([2,3,3]);const used=new Set();while(terms.length<n){const k=rnd(pool);if(k!=='power'&&used.has(k))continue;used.add(k);terms.push(T[k]())}}
+  else{const k=rnd(['exp','sin','cos','linp','exp','sin','cos']);terms.push(k==='linp'?T.linp():T[k](rnd(k==='exp'?[2,3,4,-1,-2,-3]:[2,3,4,5,7])))}
+  const body=join(terms,'i');
+  $('pQ').innerHTML=K(`\\int ${terms.length>1?`\\left(${body}\\right)`:body}\\,dx`,true);
+  $('pSteps').innerHTML=terms.map(t=>`<div>${K(`\\int ${t.s<0?'-':''}${t.i}\\,dx=${t.as<0?'-':''}${t.a}`,true)}<span class="note">${M(t.tip)}</span></div>`).join('');
+  $('pAns').innerHTML=K(`=${join(terms,'a')}+C`,true);
+  $('pSol').hidden=true;$('pShow').hidden=false;$('pGot').hidden=$('pMiss').hidden=true;
+}
+function upd(){$('sGot').textContent=score.g;$('sTot').textContent=score.t;$('sStr').textContent=score.s}
+$('pShow').onclick=()=>{$('pSol').hidden=false;$('pShow').hidden=true;$('pGot').hidden=$('pMiss').hidden=false};
+$('pGot').onclick=()=>{score.g++;score.t++;score.s++;upd();gen()};
+$('pMiss').onclick=()=>{score.t++;score.s=0;upd();gen()};
+$('pNext').onclick=gen;$('pLvl').onchange=gen;gen();
+
+/* ---------- Errors ---------- */
+const errs=[
+ ['\\int x^{-1}\\,dx=','\\frac{x^{0}}{0}+C','The power rule requires \\(n\\ne-1\\); this divides by zero. Correct: \\(\\ln|x|+C\\), since \\(\\frac{d}{dx}\\ln|x|=\\frac{1}{x}\\).'],
+ ['\\int \\sin(4x)\\,dx=','-4\\cos(4x)+C','Check: \\(\\frac{d}{dx}[-4\\cos(4x)]=16\\sin(4x)\\), not \\(\\sin(4x)\\). The student multiplied by the inner derivative instead of dividing. Correct: \\(-\\frac{1}{4}\\cos(4x)+C\\).'],
+ ['\\int (2x+1)^2\\,dx=','\\frac{(2x+1)^3}{3}+C','Check: the derivative is \\(2(2x+1)^2\\), twice too big because of the inner derivative \\(2\\). Correct: \\(\\frac{(2x+1)^3}{6}+C\\). Or expand first (Example 3).'],
+ ['\\int x\\cdot x^2\\,dx=','\\frac{x^2}{2}\\cdot\\frac{x^3}{3}+C','There is no product rule for integrals, so you cannot integrate factors separately. Simplify first: \\(x\\cdot x^2=x^3\\), so the answer is \\(\\frac{x^4}{4}+C\\).'],
+ ['\\int \\frac{1}{x}\\,dx=','\\ln x+C','\\(\\ln x\\) is only defined for \\(x>0\\), so this works on \\((0,\\infty)\\) but not on \\((-\\infty,0)\\). On any interval not containing \\(0\\), the correct answer is \\(\\ln|x|+C\\) (Practice 16).'],
+ ['\\int (3x^2+5)\\,dx=','x^3+5','Two errors: the constant \\(5\\) integrates to \\(5x\\), and the constant of integration is missing. Correct: \\(x^3+5x+C\\). An indefinite integral is a whole family of functions.']
+];
+$('errs').innerHTML=errs.map(([l,b,f],i)=>`<div class="err"><span class="note">Student ${i+1}</span><div class="claim">${K(l)} <span class="bad">${K(b)}</span></div><button aria-expanded="false" data-i="${i}">Reveal the error</button><div class="fix" id="fix${i}" hidden>${M(f)}</div></div>`).join('');
+$('errs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=$('fix'+b.dataset.i);f.hidden=!f.hidden;b.textContent=f.hidden?'Reveal the error':'Hide';b.setAttribute('aria-expanded',!f.hidden)};
+
+/* ---------- Motion ---------- */
+let Mo={p:6,q:-12,v0:9,s0:4,T:5},t=0,playing=false,last=0;
+const A=t=>Mo.p*t+Mo.q, V=t=>Mo.p/2*t*t+Mo.q*t+Mo.v0, S=t=>Mo.p/6*t**3+Mo.q/2*t*t+Mo.v0*t+Mo.s0;
+function poly(cs){const s=cs.filter(([c])=>Math.abs(c)>1e-9).map(([c,b],i)=>{const a=Math.abs(c),cc=(a===1&&b?'':tf(a))+b;return i===0?(c<0?'-':'')+cc:`${c<0?'-':'+'}${cc}`}).join('');return s||'0'}
+function vRoots(){const a=Mo.p/2,b=Mo.q,c=Mo.v0,r=[];
+  if(Math.abs(a)<1e-12){if(Math.abs(b)>1e-12)r.push(-c/b)}else{const D=b*b-4*a*c;if(D>=0){r.push((-b-Math.sqrt(D))/(2*a));if(D>0)r.push((-b+Math.sqrt(D))/(2*a))}}
+  return r.filter(x=>x>=-1e-9&&x<=Mo.T+1e-9).map(x=>Math.min(Mo.T,Math.max(0,x))).sort((x,y)=>x-y)}
+const aRoot=()=>Math.abs(Mo.p)>1e-12?[-Mo.q/Mo.p].filter(x=>x>0&&x<Mo.T):[];
+function intervals(test){const pts=[...new Set([0,Mo.T,...vRoots(),...aRoot()].map(x=>+x.toFixed(9)))].sort((a,b)=>a-b);const out=[];
+  for(let i=0;i<pts.length-1;i++){const m=(pts[i]+pts[i+1])/2;if(test(m)){if(out.length&&Math.abs(out[out.length-1][1]-pts[i])<1e-9)out[out.length-1][1]=pts[i+1];else out.push([pts[i],pts[i+1]])}}return out}
+const iv=l=>l.length?K(l.map(([a,b])=>`(${tf(a)},\\,${tf(b)})`).join('\\cup ')):'never';
+const tl=l=>l.length?K(l.map(x=>'t='+tf(x)).join(',\\ ')):'never';
+function facts(){
+  const r=vRoots(),changes=r.filter(x=>x>1e-6&&x<Mo.T-1e-6&&Math.sign(V(x-1e-4))!==Math.sign(V(x+1e-4)));
+  const pts=[0,...r.filter(x=>x>0&&x<Mo.T),Mo.T];let dist=0;for(let i=0;i<pts.length-1;i++)dist+=Math.abs(S(pts[i+1])-S(pts[i]));
+  const cand=[0,Mo.T,...aRoot()].map(x=>[x,Math.abs(V(x))]).sort((a,b)=>b[1]-a[1])[0];
+  const rows=[
+   [K('a(t)'),K(poly([[Mo.p,'t'],[Mo.q,'']]))],
+   [K('v(t)=\\int a\\,dt'),K(poly([[Mo.p/2,'t^2'],[Mo.q,'t'],[Mo.v0,'']]))+`<br><span class="note">${K(`C=v(0)=${tf(Mo.v0)}`)}</span>`],
+   [K('s(t)=\\int v\\,dt'),K(poly([[Mo.p/6,'t^3'],[Mo.q/2,'t^2'],[Mo.v0,'t'],[Mo.s0,'']]))+`<br><span class="note">${K(`C=s(0)=${tf(Mo.s0)}`)}</span>`],
+   ['At rest',tl(r)],
+   ['Changes direction',tl(changes)],
+   ['Moving right',iv(intervals(m=>V(m)>0))],
+   ['Moving left',iv(intervals(m=>V(m)<0))],
+   ['Speeding up',iv(intervals(m=>V(m)*A(m)>0))],
+   ['Slowing down',iv(intervals(m=>V(m)*A(m)<0))],
+   ['Displacement',K(`s(${tf(Mo.T)})-s(0)=${tf(S(Mo.T)-S(0))}`)],
+   ['Total distance',K(tf(dist))+M(`<br><span class="note">sum of \\(|\\Delta s|\\) between turning points</span>`)],
+   ['Max speed',K(`|v|=${tf(cand[1])}`)+' at '+K(`t=${tf(cand[0])}`)+M(`<br><span class="note">compare \\(|v|\\) at the endpoints and where \\(a=0\\)</span>`)]
+  ];
+  $('facts').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('');
+}
+function graph(id,fn,shade){
+  const {g,w,h}=setup($(id));let lo=0,hi=0;for(let i=0;i<=200;i++){const y=fn(Mo.T*i/200);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  const pad=(hi-lo)*.14||1,yr=[lo-pad,hi+pad],xr=[-Mo.T*.04,Mo.T*1.02];
+  const{X,Y}=frame(g,w,h,xr,yr,{sx:niceStep(Mo.T)});
+  if(shade){for(const[c,l]of[[C.Blue,intervals(m=>V(m)*A(m)>0)],[C.Red,intervals(m=>V(m)*A(m)<0)]]){g.fillStyle=c;g.globalAlpha=.1;for(const[a,b]of l)g.fillRect(X(a),0,X(b)-X(a),h)}g.globalAlpha=1}
+  g.strokeStyle=C.Blue;g.lineWidth=2.6;curve(g,X,Y,fn,0,Mo.T,h);
+  g.fillStyle=C.Red;g.beginPath();g.arc(X(t),Y(fn(t)),5.5,0,7);g.fill();
+}
+function drawMotion(){
+  graph('sCv',S);graph('vCv',V,true);graph('aCv',A);
+  const{g,w,h}=setup($('lineCv'));g.clearRect(0,0,w,h);let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const y=S(Mo.T*i/200);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const X=x=>24+(x-lo)/(hi-lo)*(w-48),yL=h*.62;
+  g.strokeStyle=C.Axis;g.lineWidth=2;g.beginPath();g.moveTo(10,yL);g.lineTo(w-10,yL);g.stroke();
+  const st=niceStep(hi-lo);g.fillStyle=C.Mute;g.font='italic 12px "Times New Roman", serif';g.textAlign='center';
+  for(let x=Math.ceil(lo/st)*st;x<=hi;x+=st){g.beginPath();g.moveTo(X(x),yL-5);g.lineTo(X(x),yL+5);g.stroke();g.fillText(axisLbl(x),X(x),yL+20)}
+  g.strokeStyle=C.Blue;g.globalAlpha=.35;g.lineWidth=3;g.beginPath();const n=Math.max(1,Math.round(t/Mo.T*200));for(let i=0;i<=n;i++){const tt=t*i/n,yy=yL-12-tt/Mo.T*(yL-30);i?g.lineTo(X(S(tt)),yy):g.moveTo(X(S(tt)),yy)}g.stroke();g.globalAlpha=1;
+  const s=S(t),v=V(t),a=A(t),sp=v*a>0;
+  g.fillStyle=sp?C.Blue:C.Red;g.beginPath();g.arc(X(s),yL,9,0,7);g.fill();
+  if(Math.abs(v)>1e-6){const d=Math.sign(v),L=Math.min(60,12+Math.abs(v)*3);g.strokeStyle=C.Ink;g.lineWidth=2;g.beginPath();g.moveTo(X(s)+d*12,yL-18);g.lineTo(X(s)+d*(12+L),yL-18);g.lineTo(X(s)+d*(6+L),yL-23);g.moveTo(X(s)+d*(12+L),yL-18);g.lineTo(X(s)+d*(6+L),yL-13);g.stroke()}
+  $('live').innerHTML=[`t=${tf(t)}`,`s=${tf(s)}`,`v=${tf(v)}`,`a=${tf(a)}`].map(x=>`<span>${K(x)}</span>`).join('')+`<span>${Math.abs(v)<1e-3?'at rest':v>0?'moving right':'moving left'}</span><span>${Math.abs(v)<1e-3||Math.abs(a)<1e-9?'':sp?'speeding up':'slowing down'}</span>`;
+  $('tS').value=t/Mo.T;
+}
+const keys=[['p','mp'],['q','mq'],['v0','mv'],['s0','ms'],['T','mT']];
+function setM(o){Object.assign(Mo,o);for(const[k,id]of keys)$(id).value=Mo[k];t=0;facts();drawMotion()}
+for(const[k,id]of keys)$(id).oninput=()=>{const v=parseFloat($(id).value);if(!isFinite(v)||(k==='T'&&v<=0))return;Mo[k]=v;t=Math.min(t,Mo.T);facts();drawMotion()};
+$('pre1').onclick=()=>setM({p:6,q:-12,v0:9,s0:4,T:5});
+$('pre2').onclick=()=>setM({p:6,q:-18,v0:15,s0:-2,T:6});
+$('tS').oninput=()=>{t=$('tS').value*Mo.T;drawMotion()};
+function tick(ts){if(!playing)return;if(last)t+=(ts-last)/1000*Mo.T/8;last=ts;if(t>=Mo.T){t=Mo.T;playing=false;$('play').textContent='Replay'}drawMotion();if(playing)requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing){playing=false;$('play').textContent='Play';return}if(t>=Mo.T)t=0;playing=true;last=0;$('play').textContent='Pause';requestAnimationFrame(tick)};
+
+/* ---------- Static math, routing, redraw ---------- */
+if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],ignoredTags:['script','style','textarea','option'],throwOnError:false});
+setM({});
+const views=['family','rules','practice','errors','motion'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'family';
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v));redraw()}
+function redraw(){readPal();if(!$('v-family').hidden)drawFam();if(!$('v-motion').hidden)drawMotion()}
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>redraw());ro.observe(document.body);
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+setFam(0);route();
+}
+</script>
+</body>
+</html>
