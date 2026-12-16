@@ -2713,3 +2713,15 @@ html { scrollbar-gutter: stable; }
 .midterm-packet-row > * {
   margin: 0;
 }
+
+.midterm-reviews-grid > .next-assessment-item {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+
+.midterm-reviews-grid > .next-assessment-item > .midterm-packets {
+  margin-top: 0.75rem;
+  align-self: start;
+}
