@@ -2682,3 +2682,22 @@ html { scrollbar-gutter: stable; }
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Home page midterm review format and aligned packet links. */
+.midterm-format {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.midterm-packets {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.midterm-packet-row {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  column-gap: 1.25rem;
+  align-items: baseline;
+}
